@@ -17,7 +17,7 @@ class Persona:
     def _validar_nombre(nombre: str) -> str:
         nombre_limpio = str(nombre).strip()
         if not nombre_limpio:
-            raise ValueError("El nombre no puede estar vacío.")
+            raise ValueError("El nombre no puede estar vacío ni ser solo numérico.")
         return nombre_limpio
 
     @staticmethod
