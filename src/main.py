@@ -1,101 +1,110 @@
-import sys
-import os
+from src.models.paciente import PacienteFactory
+from src.services.clinica_service import ClinicaService
 
-# Agregamos la ruta de src para que Python encuentre los módulos sin problema
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from models.paciente import Paciente
-from services.clinica_service import ClinicaService
+def mostrar_menu() -> None:
+    print("\n==============================================")
+    print("   SISTEMA DE GESTIÓN - CLÍNICA LIMATAMBO")
+    print("   (Cajamarca - Desafío Cognitivo UPN)")
+    print("==============================================")
+    print("1. Registrar nuevo paciente")
+    print("2. Mostrar lista de todos los pacientes")
+    print("3. Buscar paciente por DNI")
+    print("4. Filtrar pacientes por condición (Urgente/Estable)")
+    print("5. Ver estadísticas generales")
+    print("6. Salir del sistema")
+    print("==============================================")
 
-def main():
-    clinica = ClinicaService()
 
-    # Precargamos algunos datos para la demo
+def opcion_registrar(servicio: ClinicaService) -> None:
+    print("\n--- REGISTRO DE NUEVO PACIENTE ---")
+    dni = input("Ingrese DNI (8 dígitos): ").strip()
+    nombre = input("Ingrese Nombre completo: ").strip()
+    edad_texto = input("Ingrese Edad: ").strip()
+    condicion = input("Ingrese Condición (Urgente / Estable): ").strip()
+    sintomas = input("Ingrese síntomas principales: ").strip()
+
     try:
-        clinica.registrar_paciente(Paciente("74839201", "Ana Gomez", 25, "Urgente", "Fiebre alta y dolor torácico"))
-        clinica.registrar_paciente(Paciente("48392019", "Carlos Perez", 16, "Estable", "Control rutinario"))
-        clinica.registrar_paciente(Paciente("12345678", "Maria Lopez", 30, "Urgente", "Presión arterial elevada"))
-    except:
-        pass
+        edad = int(edad_texto)
+        paciente = PacienteFactory.crear_paciente(dni, nombre, edad, condicion, sintomas)
+        servicio.registrar_paciente(paciente)
+        print(f"[Éxito] Paciente registrado: {paciente.resumen_seguro()}")
+    except ValueError as exc:
+        print(f"[Error de validación]: {exc}")
+    except TypeError as exc:
+        print(f"[Error de tipo]: {exc}")
 
-    opcion = ""
-    while opcion != "5":
-        print("\n==============================================")
-        print("   SISTEMA DE GESTIÓN - CLÍNICA LIMATAMBO")
-        print("   (Desafío Cognitivo - UPN)")
-        print("==============================================")
-        print("1. Registrar nuevo paciente")
-        print("2. Mostrar lista de todos los pacientes")
-        print("3. Buscar paciente por DNI")
-        print("4. Filtrar pacientes por condición (Urgente/Estable)")
-        print("5. Salir del sistema")
-        print("==============================================")
-        
-        opcion = input("Elige una opción (1-5): ")
+
+def opcion_listar(servicio: ClinicaService) -> None:
+    print("\n--- LISTA GENERAL DE PACIENTES ---")
+    pacientes = servicio.obtener_todos()
+    if not pacientes:
+        print("No hay pacientes registrados en la sesión actual.")
+        return
+
+    for paciente in pacientes:
+        print(paciente.resumen_seguro())
+
+
+def opcion_buscar(servicio: ClinicaService) -> None:
+    print("\n--- BUSCAR PACIENTE POR DNI ---")
+    dni = input("Ingrese DNI a buscar (8 dígitos): ").strip()
+    if not (dni.isdigit() and len(dni) == 8):
+        print("[Error de validación]: Ingrese un DNI válido de 8 dígitos.")
+        return
+
+    paciente = servicio.buscar_por_dni(dni)
+    if paciente is None:
+        print("No se encontró ningún paciente con ese DNI.")
+    else:
+        print(f"Encontrado -> {paciente.mostrar_datos()}")
+
+
+def opcion_filtrar(servicio: ClinicaService) -> None:
+    print("\n--- FILTRAR PACIENTES POR CONDICIÓN ---")
+    condicion = input("Ingrese condición (Urgente / Estable): ").strip()
+    try:
+        resultados = servicio.filtrar_por_condicion(condicion)
+        if not resultados:
+            print(f"No hay pacientes con condición '{condicion}'.")
+            return
+        for paciente in resultados:
+            print(paciente.resumen_seguro())
+    except ValueError as exc:
+        print(f"[Error de validación]: {exc}")
+
+
+def opcion_estadisticas(servicio: ClinicaService) -> None:
+    print("\n--- ESTADÍSTICAS DE ATENCIÓN ---")
+    stats = servicio.obtener_estadisticas()
+    print(
+        f"Total: {stats['total']} | Urgentes: {stats['urgentes']} | "
+        f"Estables: {stats['estables']} | Edad promedio: {stats['edad_promedio']}"
+    )
+
+
+def ejecutar_sistema() -> None:
+    servicio = ClinicaService()
+    while True:
+        mostrar_menu()
+        opcion = input("Elige una opción (1-6): ").strip()
 
         if opcion == "1":
-            print("\n--- REGISTRO DE NUEVO PACIENTE ---")
-            try:
-                dni = input("Ingrese DNI (8 dígitos): ")
-                if len(dni) != 8 or not dni.isdigit():
-                    raise ValueError("El DNI debe tener exactamente 8 números.")
-                
-                nombre = input("Ingrese Nombre completo: ")
-                if not nombre.strip():
-                    raise ValueError("El nombre no puede estar vacío.")
-
-                edad = int(input("Ingrese Edad: "))
-                if edad <= 0 or edad > 120:
-                    raise ValueError("Ingrese una edad válida.")
-
-                condicion = input("Ingrese Condición (Urgente / Estable): ")
-                sintomas = input("Ingrese síntomas principales: ")
-
-                nuevo = Paciente(dni, nombre, edad, condicion, sintomas)
-                clinica.registrar_paciente(nuevo)
-                print("\n[Éxito] ¡Paciente registrado correctamente en el sistema!")
-
-            except ValueError as error:
-                print(f"\n[Error de validación]: {error}")
-            except Exception as e:
-                print(f"\n[Error inesperado]: {e}")
-
+            opcion_registrar(servicio)
         elif opcion == "2":
-            print("\n--- LISTA GENERAL DE PACIENTES ---")
-            pacientes = clinica.obtener_todos()
-            if not pacientes:
-                print("No hay pacientes registrados todavía.")
-            else:
-                for p in pacientes:
-                    print(p)
-                total, urgentes, estables = clinica.obtener_estadisticas()
-                print(f"\n[Estadísticas] Total: {total} | Urgentes: {urgentes} | Estables: {estables}")
-
+            opcion_listar(servicio)
         elif opcion == "3":
-            print("\n--- BÚSQUEDA DE PACIENTE ---")
-            dni_buscar = input("Ingrese el DNI a buscar: ")
-            encontrado = clinica.buscar_por_dni(dni_buscar)
-            if encontrado:
-                print("\n¡Paciente encontrado!")
-                print(encontrado)
-            else:
-                print("\n[Aviso] No se encontró ningún paciente con ese DNI.")
-
+            opcion_buscar(servicio)
         elif opcion == "4":
-            print("\n--- FILTRAR POR CONDICIÓN ---")
-            cond = input("¿Qué condición desea buscar? (Urgente/Estable): ")
-            filtrados = clinica.filtrar_por_condicion(cond)
-            if not filtrados:
-                print(f"No hay pacientes con la condición '{cond}'.")
-            else:
-                print(f"\nResultados para '{cond}':")
-                for p in filtrados:
-                    print(p)
-
+            opcion_filtrar(servicio)
         elif opcion == "5":
-            print("\nSaliendo del sistema de la Clínica Limatambo... ¡Mucho éxito en el proyecto!")
+            opcion_estadisticas(servicio)
+        elif opcion == "6":
+            print("\nCerrando el Sistema de Gestión de Clínica Limatambo. ¡Hasta pronto!")
+            break
         else:
-            print("\n[Opción inválida] Por favor, elija un número del 1 al 5.")
+            print("[Aviso]: Opción no válida. Elige un número del 1 al 6.")
+
 
 if __name__ == "__main__":
-    main()
+    ejecutar_sistema()
