@@ -71,3 +71,15 @@ class ClinicaService:
     def limpiar_registros(self) -> None:
         """Limpia la colección en memoria (útil para pruebas)."""
         self._pacientes.clear()
+
+def test_singleton_clinica_service():
+    instancia_a = ClinicaService()
+    instancia_b = ClinicaService()
+    assert instancia_a is instancia_b
+
+
+def test_validacion_edad_fuera_de_rango():
+    with pytest.raises(ValueError):
+        PacienteFactory.crear_paciente(
+            "87654321", "Pedro Diaz", 0, "Estable", "Control general"
+        )
