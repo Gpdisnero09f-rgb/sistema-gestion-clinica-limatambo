@@ -1,0 +1,26 @@
+--- 1. Registro por RECEPCION ---
+{'dni': '74****01', 'nombre': 'Ana Gomez', 'edad': 25, 'condicion': 'Urgente'}
+{'dni': '48****19', 'nombre': 'Carlos Perez', 'edad': 16, 'condicion': 'Estable'}
+--- 2. Acceso denegado por rol ---
+[Acceso denegado] El rol RECEPCION no tiene el permiso historial:ver.
+--- 3. Cita, atención e historial (MEDICO) ---
+Cita 1 programada
+Faringitis aguda | stock restante PARA500: 14
+--- 4. Validaciones ---
+[ValidacionError] El DNI debe tener exactamente 8 dígitos numéricos.
+[DuplicadoError] El DNI ingresado ya pertenece a un paciente registrado.
+--- 5. Login fallido y bloqueo ---
+[AutenticacionError] Credenciales inválidas.
+[AutenticacionError] Credenciales inválidas.
+[AutenticacionError] Credenciales inválidas.
+[CuentaBloqueada] Cuenta bloqueada temporalmente por intentos fallidos.
+--- 6. Estadísticas ---
+{'total': 2, 'urgentes': 1, 'estables': 1, 'edad_promedio': 20.5}
+--- 7. Auditoría (últimas 6) ---
+17 recep_ana registrar_paciente ERROR:DuplicadoError f5fd06f35b
+18 recep_ana login FALLO abb901f645
+19 recep_ana login FALLO bb43f0fc3a
+20 recep_ana login FALLO ff25651e98
+21 recep_ana login BLOQUEADO cfe0c72dc5
+22 dra_quispe obtener_estadisticas OK 64d99420fa
+Integridad de auditoría: True

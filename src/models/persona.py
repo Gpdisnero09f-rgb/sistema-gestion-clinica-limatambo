@@ -1,55 +1,47 @@
+import re
+
+class ValidacionError(ValueError):
+    """Dato de entrada que no cumple las reglas de negocio."""
+
 class Persona:
-    """Clase base que representa a una persona con atributos encapsulados."""
-
-    def __init__(self, dni: str, nombre: str, edad: int) -> None:
-        self._dni = self._validar_dni(dni)
-        self._nombre = self._validar_nombre(nombre)
-        self._edad = self._validar_edad(edad)
+    def __init__(self, dni, nombre, edad):
+        self._dni = self.validar_dni(dni)
+        self._nombre = self.validar_nombre(nombre)
+        self._edad = self.validar_edad(edad)
 
     @staticmethod
-    def _validar_dni(dni: str) -> str:
-        dni_limpio = str(dni).strip()
-        if not (dni_limpio.isdigit() and len(dni_limpio) == 8):
-            raise ValueError("El DNI debe tener exactamente 8 dígitos numéricos.")
-        return dni_limpio
+    def validar_dni(dni) -> str:
+        if not isinstance(dni, str) or not re.fullmatch(r"[0-9]{8}", dni):
+            raise ValidacionError("El DNI debe tener exactamente 8 dígitos numéricos.")
+        return dni
 
     @staticmethod
-    def _validar_nombre(nombre: str) -> str:
-        nombre_limpio = str(nombre).strip()
-        if not nombre_limpio:
-            raise ValueError("El nombre no puede estar vacío ni ser solo numérico.")
-        return nombre_limpio
+    def validar_nombre(nombre) -> str:
+        if not isinstance(nombre, str) or not nombre.strip():
+            raise ValidacionError("El nombre no puede estar vacío.")
+        n = " ".join(nombre.split())
+        if len(n) > 100 or not re.fullmatch(r"[^\W\d_]+(?: [^\W\d_]+)*", n):
+            raise ValidacionError("El nombre solo admite letras y espacios (máx. 100 caracteres).")
+        return n
 
     @staticmethod
-    def _validar_edad(edad: int) -> int:
-        if isinstance(edad, bool) or not isinstance(edad, int) or not (1 <= edad <= 120):
-            raise ValueError("La edad debe ser un número entero entre 1 y 120.")
+    def validar_edad(edad) -> int:
+        if isinstance(edad, bool) or not isinstance(edad, int) or not 0 <= edad <= 120:
+            raise ValidacionError("La edad debe ser un entero entre 0 y 120.")
         return edad
 
     @property
-    def dni(self) -> str:
-        return self._dni
+    def dni(self): return self._dni
+    @property
+    def nombre(self): return self._nombre
+    @nombre.setter
+    def nombre(self, nuevo): self._nombre = self.validar_nombre(nuevo)
+    @property
+    def edad(self): return self._edad
 
     @property
     def dni_enmascarado(self) -> str:
-        """Devuelve el DNI parcialmente oculto para evitar exposición en texto plano."""
-        return f"*****{self._dni[-3:]}"
-
-    @property
-    def nombre(self) -> str:
-        return self._nombre
-
-    @nombre.setter
-    def nombre(self, nuevo_nombre: str) -> None:
-        self._nombre = self._validar_nombre(nuevo_nombre)
-
-    @property
-    def edad(self) -> int:
-        return self._edad
-
-    @edad.setter
-    def edad(self, nueva_edad: int) -> None:
-        self._edad = self._validar_edad(nueva_edad)
+        return self._dni[:2] + "****" + self._dni[-2:]
 
     def mostrar_datos(self) -> str:
-        return f"DNI: {self.dni_enmascarado} | Nombre: {self._nombre} | Edad: {self._edad} años"
+        return f"DNI: {self.dni_enmascarado} | Nombre: {self._nombre} | Edad: {self._edad}"

@@ -1,0 +1,73 @@
+{
+ "buscar_dni_100": {
+  "mediana_ms": 0.0142,
+  "p95_ms": 0.0313
+ },
+ "estadisticas_100": {
+  "mediana_ms": 0.0155,
+  "p95_ms": 0.0194
+ },
+ "filtrar_100": {
+  "mediana_ms": 0.0258,
+  "p95_ms": 0.034
+ },
+ "buscar_lineal_v1_100": {
+  "mediana_ms": 0.0143,
+  "p95_ms": 0.0144
+ },
+ "buscar_dni_1000": {
+  "mediana_ms": 0.0153,
+  "p95_ms": 0.1259
+ },
+ "estadisticas_1000": {
+  "mediana_ms": 0.0922,
+  "p95_ms": 0.1124
+ },
+ "filtrar_1000": {
+  "mediana_ms": 0.1915,
+  "p95_ms": 0.2015
+ },
+ "buscar_lineal_v1_1000": {
+  "mediana_ms": 0.1548,
+  "p95_ms": 0.1872
+ },
+ "buscar_dni_10000": {
+  "mediana_ms": 0.0137,
+  "p95_ms": 0.0158
+ },
+ "estadisticas_10000": {
+  "mediana_ms": 0.9942,
+  "p95_ms": 1.0503
+ },
+ "filtrar_10000": {
+  "mediana_ms": 1.9483,
+  "p95_ms": 2.2196
+ },
+ "buscar_lineal_v1_10000": {
+  "mediana_ms": 1.544,
+  "p95_ms": 1.7944
+ },
+ "registrar_paciente": {
+  "mediana_ms": 0.0148,
+  "p95_ms": 0.0209
+ },
+ "login_pbkdf2": {
+  "mediana_ms": 40.4959,
+  "p95_ms": 40.864
+ },
+ "cifrar_sintomas": {
+  "mediana_ms": 0.0079,
+  "p95_ms": 0.0093
+ },
+ "agendar_cita_con_2000_previas": {
+  "mediana_ms": 0.2,
+  "p95_ms": 0.2058
+ },
+ "verificar_auditoria_13057": {
+  "mediana_ms": 47.29,
+  "ok": true
+ },
+ "exportar_respaldo_1000p_2000c_ms": 13.2,
+ "respaldo_kb": 478.6,
+ "importar_respaldo_ms": 25.6
+}
